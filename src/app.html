@@ -22,7 +22,7 @@ button.mini.ghost{background:transparent;color:var(--muted);border:1px solid var
 .pcard.off{opacity:.65;border-style:dashed}
 .pcard-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
 .pchar{font-size:20px;font-weight:700;min-width:24px}
-.ptag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:14px;cursor:pointer;user-select:none}
+.ptag{display:inline-flex;align-items:center;gap:4px;padding:5px 9px 3px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:14px;cursor:pointer;user-select:none}
 .ptag input{margin:0;accent-color:var(--accent)}
 .ptag.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);font-weight:600}
 .ptag .px,.wchip .wx{background:none;border:0;color:inherit;opacity:.65;padding:0 2px;font-size:14px;line-height:1;cursor:pointer}
@@ -31,7 +31,7 @@ button.mini.ghost{background:transparent;color:var(--muted);border:1px solid var
 .padd-py input{width:76px;font-size:13px;padding:3px 6px}
 .pw-list{display:flex;flex-direction:column;gap:6px;margin-top:7px;padding-top:7px;border-top:1px dashed var(--line)}
 .pw-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;font-size:13px}
-.pw-py{font-weight:600;color:var(--accent);min-width:44px;font-family:Arial,"PingFang SC",sans-serif}
+.pw-py{font-weight:600;color:var(--accent);min-width:44px;font-family:Arial,"PingFang SC",sans-serif;line-height:1.45}
 .pw-py.py-edit{cursor:pointer;border-bottom:1px dashed currentColor;min-width:0;padding:0 2px}
 .py-inp{width:64px;font-size:13px;padding:1px 5px}
 .srow .px{background:none;border:0;color:var(--muted);padding:0 2px;font-size:13px;line-height:1;cursor:pointer}
@@ -57,7 +57,7 @@ button.mini.ghost{background:transparent;color:var(--muted);border:1px solid var
 .u{display:inline-block;border-bottom:.3mm solid #555;padding:0 .6mm .35mm;line-height:1.1;text-align:center;box-sizing:border-box}
 .u.dt-val{padding:0 1.2mm .35mm}
 .head{height:8.5mm;display:flex;align-items:baseline;justify-content:space-between;gap:4mm}
-.py-line{--sc:1;--py-pt:17pt;flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+.py-line{--sc:1;--py-pt:17pt;flex:1;min-width:0;overflow:hidden;white-space:nowrap;padding-top:calc(var(--py-pt) * var(--sc) * .32);margin-top:calc(var(--py-pt) * var(--sc) * -.32)}
 .py-line.multi{--py-pt:15.5pt}
 .py-in{display:inline-flex;align-items:baseline;white-space:nowrap}
 .py-item{display:inline-flex;align-items:baseline;margin-right:calc(4.5mm * var(--sc))}
@@ -76,8 +76,17 @@ button.mini.ghost{background:transparent;color:var(--muted);border:1px solid var
 .wpy-row{display:flex;align-items:flex-end;height:var(--pyh)}
 .wpy-cell{width:var(--cm);flex:none;margin-right:-.35mm;box-sizing:border-box;display:flex;justify-content:center;align-items:flex-end;padding-bottom:calc(var(--pyh) * 0.16)}
 .wpy{font-family:Arial,"PingFang SC",sans-serif;font-size:var(--pypt);line-height:1.1;color:#222;white-space:nowrap;padding:0 2px;border-radius:3px}
-.wpy.poly-py{cursor:pointer;text-decoration:underline dotted rgba(192,57,43,.55);text-underline-offset:2px}
+.wpy.poly-py{cursor:pointer;border-bottom:1px dotted rgba(192,57,43,.55)}
 .wpy.poly-py:hover{background:rgba(192,57,43,.1);color:#c0392b}
+.py-txt{font-family:Arial,"PingFang SC",sans-serif}
+.tv{position:relative;display:inline-block;line-height:1}
+.tv::before{content:attr(data-b)}
+.tv-s{position:absolute;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;font-size:0}
+.tm{position:absolute;left:50%;transform:translateX(-50%);width:.44em;height:.22em;overflow:visible;pointer-events:none;fill:none;stroke:currentColor;stroke-width:16.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4}
+.tv-x .tm{bottom:.71em}
+.tv-i .tm{bottom:.75em;width:.40em;height:.20em}
+.tv-u .tm{bottom:.89em;width:.44em;height:.22em}
+.tv-U .tm{bottom:1.03em;width:.44em;height:.22em}
 .ref-bar{height:19mm;margin-bottom:3mm;box-sizing:border-box;border:.25mm solid #ccc;background:#fff;display:flex;align-items:center;padding:0 3mm}
 .ref-lbl{font-size:11pt;line-height:1.2;color:#666;white-space:nowrap;flex:none;width:21mm}
 .ref-list{display:flex;align-items:center;gap:8mm;flex:1;min-width:0}
@@ -159,6 +168,122 @@ function partnerPyKey(target,targetPy,word,ci){return target+':'+targetPy+':'+wo
 const L='stroke="#dc9a92" stroke-width="18" stroke-dasharray="26 22"';
 const grid='<line x1="512" y1="0" x2="512" y2="1024" '+L+'/><line x1="0" y1="512" x2="1024" y2="512" '+L+'/>';
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+const TONE_MAP={
+  'ā':['a',1,'x'],'á':['a',2,'x'],'ǎ':['a',3,'x'],'à':['a',4,'x'],
+  'ē':['e',1,'x'],'é':['e',2,'x'],'ě':['e',3,'x'],'è':['e',4,'x'],
+  'ī':['\u0131',1,'i'],'í':['\u0131',2,'i'],'ǐ':['\u0131',3,'i'],'ì':['\u0131',4,'i'],
+  'ō':['o',1,'x'],'ó':['o',2,'x'],'ǒ':['o',3,'x'],'ò':['o',4,'x'],
+  'ū':['u',1,'x'],'ú':['u',2,'x'],'ǔ':['u',3,'x'],'ù':['u',4,'x'],
+  'ǖ':['ü',1,'u'],'ǘ':['ü',2,'u'],'ǚ':['ü',3,'u'],'ǜ':['ü',4,'u'],
+  'ế':['ê',2,'u'],'ề':['ê',4,'u'],
+  'ń':['n',2,'x'],'ň':['n',3,'x'],'ǹ':['n',4,'x'],'ḿ':['m',2,'x'],
+  'Ā':['A',1,'u'],'Á':['A',2,'u'],'Ǎ':['A',3,'u'],'À':['A',4,'u'],
+  'Ē':['E',1,'u'],'É':['E',2,'u'],'Ě':['E',3,'u'],'È':['E',4,'u'],
+  'Ī':['I',1,'u'],'Í':['I',2,'u'],'Ǐ':['I',3,'u'],'Ì':['I',4,'u'],
+  'Ō':['O',1,'u'],'Ó':['O',2,'u'],'Ǒ':['O',3,'u'],'Ò':['O',4,'u'],
+  'Ū':['U',1,'u'],'Ú':['U',2,'u'],'Ǔ':['U',3,'u'],'Ù':['U',4,'u'],
+  'Ǖ':['Ü',1,'U'],'Ǘ':['Ü',2,'U'],'Ǚ':['Ü',3,'U'],'Ǜ':['Ü',4,'U'],
+  'Ế':['Ê',2,'U'],'Ề':['Ê',4,'U'],
+  'Ń':['N',2,'u'],'Ň':['N',3,'u'],'Ǹ':['N',4,'u'],'Ḿ':['M',2,'u']
+};
+const COMB_TONE={'\u0304':1,'\u0301':2,'\u030c':3,'\u0300':4};
+const TONE_SHAPES={1:[[8,34],[92,34]],2:[[18,42],[82,10]],3:[[12,10],[50,38],[88,10]],4:[[18,10],[82,42]]};
+const TONE_PATHS={1:'M8 34L92 34',2:'M18 42L82 10',3:'M12 10L50 38L88 10',4:'M18 10L82 42'};
+const TONE_METRICS={x:{w:.44,h:.22,yOff:.56},i:{w:.40,h:.20,yOff:.60},u:{w:.44,h:.22,yOff:.74},U:{w:.44,h:.22,yOff:.88}};
+const TONE_STROKE=0.165;
+function parsePinyinTones(str){
+  const cs=Array.from(String(str||''));
+  const out=[];
+  for(let i=0;i<cs.length;){
+    const c=cs[i];
+    const m=TONE_MAP[c];
+    if(m){
+      out.push({orig:c,base:m[0],tone:m[1],lvl:m[2]});
+      i+=1;
+      continue;
+    }
+    const c1=cs[i+1],c2=cs[i+2];
+    const t2=c2?COMB_TONE[c2]:0;
+    if(t2&&c1==='\u0308'&&(c==='u'||c==='U')){
+      out.push({orig:c+c1+c2,base:c==='U'?'Ü':'ü',tone:t2,lvl:c==='U'?'U':'u'});
+      i+=3;
+      continue;
+    }
+    if(t2&&c1==='\u0302'&&(c==='e'||c==='E')){
+      out.push({orig:c+c1+c2,base:c==='E'?'Ê':'ê',tone:t2,lvl:c==='E'?'U':'u'});
+      i+=3;
+      continue;
+    }
+    const t1=c1?COMB_TONE[c1]:0;
+    if(t1){
+      const base=c==='i'?'\u0131':c;
+      const lvl=c==='i'?'i':((c==='Ü'||c==='Ê')?'U':((c==='ü'||c==='ê'||(c>='A'&&c<='Z'))?'u':'x'));
+      out.push({orig:c+c1,base,tone:t1,lvl});
+      i+=2;
+      continue;
+    }
+    out.push({orig:c,base:c,tone:0,lvl:''});
+    i+=1;
+  }
+  return out;
+}
+function renderPinyinHtml(str){
+  return parsePinyinTones(str).map(tok=>{
+    if(!tok.tone)return esc(tok.orig);
+    return '<span class="tv tv-'+tok.lvl+'" data-b="'+esc(tok.base)+'"><span class="tv-s">'+esc(tok.orig)+'</span><svg class="tm" viewBox="0 0 100 50" aria-hidden="true"><path d="'+TONE_PATHS[tok.tone]+'"/></svg></span>';
+  }).join('');
+}
+function pinyinBaseStr(str){
+  return parsePinyinTones(str).map(tok=>tok.base).join('');
+}
+function measurePinyinWidth(ctx,str){
+  return ctx.measureText(pinyinBaseStr(str)).width;
+}
+function drawPinyinWithTones(ctx,str,x,y,fs,align){
+  const toks=parsePinyinTones(str);
+  let baseStr='';
+  const marks=[];
+  for(let i=0;i<toks.length;i++){
+    const tok=toks[i];
+    const idx=baseStr.length;
+    baseStr+=tok.base;
+    if(tok.tone>0)marks.push({idx,len:tok.base.length,tone:tok.tone,lvl:tok.lvl});
+  }
+  const totalW=ctx.measureText(baseStr).width;
+  const startX=align==='center'?x-totalW/2:x;
+  const prevAlign=ctx.textAlign;
+  ctx.textAlign='left';
+  ctx.fillText(baseStr,startX,y);
+  ctx.textAlign=prevAlign;
+  if(marks.length){
+    ctx.save();
+    ctx.strokeStyle=ctx.fillStyle;
+    ctx.lineCap='butt';
+    ctx.lineJoin='miter';
+    ctx.miterLimit=4;
+    ctx.setLineDash([]);
+    for(let i=0;i<marks.length;i++){
+      const mk=marks[i];
+      const m=TONE_METRICS[mk.lvl]||TONE_METRICS.x;
+      const pts=TONE_SHAPES[mk.tone];
+      const lw=ctx.measureText(baseStr.slice(0,mk.idx)).width;
+      const rw=ctx.measureText(baseStr.slice(0,mk.idx+mk.len)).width;
+      const cx=startX+(lw+rw)/2;
+      const wPx=m.w*fs,hPx=m.h*fs;
+      const x0=cx-wPx/2,y0=y-(m.yOff+m.h)*fs;
+      ctx.lineWidth=Math.max(1,wPx*TONE_STROKE);
+      ctx.beginPath();
+      for(let k=0;k<pts.length;k++){
+        const px=x0+(pts[k][0]/100)*wPx;
+        const py=y0+(pts[k][1]/50)*hPx;
+        if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  return totalW;
+}
 function loadCfg(){
   try{const raw=localStorage.getItem(CFG_KEY);if(raw){const p=JSON.parse(raw);if(p&&typeof p==='object')cfg=p;}}catch(e){}
 }
@@ -613,7 +738,7 @@ function buildWordRow(c,p,showChar){
   const pyLab=document.createElement('span');
   if(showChar){
     const curPy=singlePy(c);
-    pyLab.className='pw-py py-edit';pyLab.textContent=curPy;pyLab.title='点击修改读音';
+    pyLab.className='pw-py py-edit';pyLab.innerHTML=renderPinyinHtml(curPy);pyLab.title='点击修改读音';
     pyLab.onclick=()=>{
       const pi=document.createElement('input');pi.type='text';pi.className='py-inp';pi.value=curPy;pi.setAttribute('aria-label',c+' 自定义拼音');
       let done=false;
@@ -646,7 +771,7 @@ function buildWordRow(c,p,showChar){
       }
     }
   }else{
-    pyLab.className='pw-py';pyLab.textContent=p;
+    pyLab.className='pw-py';pyLab.innerHTML=renderPinyinHtml(p);
     row.appendChild(pyLab);
   }
   const curWords=wordsOf(c,p);
@@ -686,7 +811,7 @@ function buildPolyCard(c){
     const lb=document.createElement('label');lb.className='ptag'+(on?' on':'');lb.dataset.py=p;
     const cb=document.createElement('input');cb.type='checkbox';cb.checked=on;
     cb.onchange=()=>togglePy(c,p,cb.checked);
-    const tx=document.createElement('span');tx.textContent=p;
+    const tx=document.createElement('span');tx.className='py-txt';tx.innerHTML=renderPinyinHtml(p);
     lb.append(cb,tx);
     if(isCustomPy(c,p)){
       const dx=document.createElement('button');dx.type='button';dx.className='px';dx.textContent='×';dx.title='删除自定义拼音';
@@ -785,7 +910,7 @@ function buildPoly(){
 function headHtml(c){
   const entries=activeEntries(c);
   const multi=isPoly(c)||entries.some(e=>e.w.length>0);
-  const items=entries.map(e=>'<span class="py-item"><span class="py">'+esc(e.p)+'</span>'+(e.w.length?'<span class="wd">'+esc(e.w.join(' '))+'</span>':'')+'</span>').join('');
+  const items=entries.map(e=>'<span class="py-item"><span class="py">'+renderPinyinHtml(e.p)+'</span>'+(e.w.length?'<span class="wd">'+esc(e.w.join(' '))+'</span>':'')+'</span>').join('');
   return '<div class="py-line'+(multi?' multi':'')+'"><span class="py-in">'+items+'</span></div>';
 }
 function fitHeads(){
@@ -1088,7 +1213,7 @@ function renderBackSheetHtml(dictItems,pIdx,topRight,refChars){
       it.chars.forEach(cObj=>{
         const cls='wpy'+(cObj.polyPartner?' poly-py':'');
         const extra=cObj.polyPartner?' role="button" tabindex="0" title="点击切换多音搭档字读音"':'';
-        pCells+='<div class="wpy-cell"><span class="'+cls+'" data-target="'+esc(it.target)+'" data-tpy="'+esc(it.targetPy)+'" data-word="'+esc(it.word)+'" data-ci="'+cObj.ci+'" data-char="'+esc(cObj.ch)+'"'+extra+'>'+esc(cObj.py)+'</span></div>';
+        pCells+='<div class="wpy-cell"><span class="'+cls+'" data-target="'+esc(it.target)+'" data-tpy="'+esc(it.targetPy)+'" data-word="'+esc(it.word)+'" data-ci="'+cObj.ci+'" data-char="'+esc(cObj.ch)+'"'+extra+'>'+renderPinyinHtml(cObj.py)+'</span></div>';
         cells+=dictCellHtml(cObj,lay.cellMm);
       });
       out+='<div class="wgrp" style="'+gmr+'" data-target="'+esc(it.target)+'" data-tpy="'+esc(it.targetPy)+'" data-word="'+esc(it.word)+'"><div class="wpy-row">'+pCells+'</div><div class="row">'+cells+'</div></div>';
@@ -1336,7 +1461,7 @@ function measureHeadEntries(ctx,entries,pyBase,sc){
   let total=0;
   entries.forEach((e,idx)=>{
     ctx.font=stripPt(pyBase*sc)+'px Arial,"PingFang SC",sans-serif';
-    total+=ctx.measureText(e.p).width;
+    total+=measurePinyinWidth(ctx,e.p);
     if(e.w.length){
       ctx.font=stripPt(13.5*sc)+'px '+KT_FONT;
       total+=1.8*sc*STRIP_MM+ctx.measureText(e.w.join(' ')).width;
@@ -1428,9 +1553,9 @@ async function renderHeadStrip(cv,c,n,headH){
     }
     let x=0;
     entries.forEach((e,idx)=>{
-      ctx.fillStyle='#c0392b';ctx.font=stripPt(pyBase*sc)+'px Arial,"PingFang SC",sans-serif';
-      ctx.fillText(e.p,x,y);
-      x+=ctx.measureText(e.p).width;
+      const pyFs=stripPt(pyBase*sc);
+      ctx.fillStyle='#c0392b';ctx.font=pyFs+'px Arial,"PingFang SC",sans-serif';
+      x+=drawPinyinWithTones(ctx,e.p,x,y,pyFs,'left');
       if(e.w.length){
         const ws=e.w.join(' ');
         x+=1.8*sc*STRIP_MM;
@@ -1462,12 +1587,12 @@ async function renderDictPinyinStrip(cv,row,pageLay){
       if(!cObj.py)return;
       let fs=baseFs;
       ctx.font=fs+'px Arial,"PingFang SC",sans-serif';
-      const tw=ctx.measureText(cObj.py).width;
+      const tw=measurePinyinWidth(ctx,cObj.py);
       if(tw>maxW&&tw>0){
         fs=Math.max(minFs,fs*(maxW/tw));
         ctx.font=fs+'px Arial,"PingFang SC",sans-serif';
       }
-      ctx.fillText(cObj.py,(it.x+ci*pitch+cellMm/2)*STRIP_MM,y);
+      drawPinyinWithTones(ctx,cObj.py,(it.x+ci*pitch+cellMm/2)*STRIP_MM,y,fs,'center');
     });
   });
   return canvasToFlateImage(cv,true);
