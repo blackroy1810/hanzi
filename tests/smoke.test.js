@@ -989,6 +989,112 @@ async function runTests(w, d) {
     setMode('stroke');
     assert.strictEqual(errors.length, 0, '双面/默写模式及参考汉字栏测试过程不应产生任何脚本错误：' + errors.join(' | '));
 
+    // 12. #26 独立矢量声调渲染校验
+    // 12a. 全库 6,988 字拼音无遗漏解析
+    const unparsedToneRe = /[\u0300\u0301\u0304\u030cāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜếềńňǹḿĀÁǍÀĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛẾỀŃŇǸḾ]/;
+    for (const c of allChars) {
+      for (const py of db[c].p) {
+        const toks = w.parsePinyinTones(py);
+        assert.strictEqual(
+          toks.map((t) => t.orig).join(''),
+          py,
+          `字「${c}」读音「${py}」声调解析拼接应还原原串`
+        );
+        for (const t of toks) {
+          if (t.tone === 0) {
+            assert.ok(!unparsedToneRe.test(t.orig), `字「${c}」读音「${py}」存在未识别带调字符：${t.orig}`);
+          }
+        }
+      }
+    }
+    const toneSample = (s) => Array.from(w.parsePinyinTones(s)).filter((t) => t.tone > 0).map((t) => ({ base: t.base, tone: t.tone, lvl: t.lvl }));
+    assert.deepStrictEqual(toneSample('bǐ'), [{ base: '\u0131', tone: 3, lvl: 'i' }], 'bǐ 应转为无点 ı 且为 i 档三声');
+    assert.deepStrictEqual(toneSample('lǜ'), [{ base: 'ü', tone: 4, lvl: 'u' }], 'lǜ 应保留 ü 且为 u 档四声');
+    assert.deepStrictEqual(toneSample('m\u0300'), [{ base: 'm', tone: 4, lvl: 'x' }], 'm̀ (NFD) 应识别为 x 档四声');
+    assert.deepStrictEqual(toneSample('ê\u0304'), [{ base: 'ê', tone: 1, lvl: 'u' }], 'ê̄ (NFD) 应识别为 u 档一声');
+    assert.deepStrictEqual(toneSample('u\u0308\u0304'), [{ base: 'ü', tone: 1, lvl: 'u' }], 'u+̈+̄ 完全 NFD 应识别为 ü 的 u 档一声');
+    assert.deepStrictEqual(toneSample('Ā'), [{ base: 'A', tone: 1, lvl: 'u' }], '大写 Ā 应识别为 u 档一声');
+    assert.deepStrictEqual(toneSample('Ǚ'), [{ base: 'Ü', tone: 3, lvl: 'U' }], '大写 Ǚ 应识别为 U 档三声');
+
+    // 12b. 全场景 HTML 渲染与 .textContent 保真
+    setMode('duplex');
+    setInp('树比绿种数');
+    const frontBiPy = d.querySelector('.sheet[data-sheet="front"] [data-char="比"] .head .py');
+    assert.ok(frontBiPy && frontBiPy.querySelector('.tv.tv-i[data-b="\u0131"]') && frontBiPy.querySelector('svg.tm'), '正面「比」标题拼音应渲染独立矢量声调 svg.tm 与无点 ı');
+    assert.strictEqual(frontBiPy.textContent, 'bǐ', '正面「比」标题拼音 textContent 应保真为 bǐ');
+    const frontLvPy = d.querySelector('.sheet[data-sheet="front"] [data-char="绿"] .head .py');
+    assert.ok(frontLvPy && frontLvPy.querySelector('.tv.tv-u[data-b="ü"]') && frontLvPy.querySelector('svg.tm'), '正面「绿」标题拼音应渲染 tv-u 与 ü');
+    assert.strictEqual(frontLvPy.textContent, db['绿'].p[0], '正面「绿」标题拼音 textContent 应精确等于原始拼音');
+    const backPyEl = d.querySelector('.sheet[data-sheet="back"] .wpy');
+    assert.ok(backPyEl && backPyEl.querySelector('.tv') && backPyEl.querySelector('svg.tm'), '反面默写拼音应渲染独立矢量声调 svg.tm');
+    const ptagEl = d.querySelector('#poly .ptag');
+    assert.ok(ptagEl && ptagEl.querySelector('.tv') && ptagEl.querySelector('svg.tm'), '设置区多音字标签应渲染独立矢量声调 svg.tm');
+    const pwPyEl = d.querySelector('#poly .pw-py');
+    assert.ok(pwPyEl && pwPyEl.querySelector('.tv') && pwPyEl.querySelector('svg.tm'), '设置区多音字词行拼音应渲染独立矢量声调 svg.tm');
+    const singlePyEl = d.querySelector('#singles .srow[data-char="树"] .pw-py.py-edit');
+    assert.ok(singlePyEl && singlePyEl.querySelector('.tv') && singlePyEl.querySelector('svg.tm'), '普通字可编辑拼音应渲染独立矢量声调 svg.tm');
+    singlePyEl.click();
+    const singlePyInp = d.querySelector('#singles .srow[data-char="树"] .py-inp');
+    assert.ok(singlePyInp && singlePyInp.value === 'shù', '点击普通字拼音打开的行内输入框值应保真为 shù（无 HTML 残留）');
+    singlePyInp.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape' }));
+
+    // 12c. PDF Canvas 绘制辅助函数冒烟
+    const createMockCtx = () => {
+      const fills = [];
+      const strokes = [];
+      let curPath = [];
+      return {
+        textAlign: 'left',
+        fillStyle: '#222',
+        strokeStyle: '#222',
+        lineCap: 'butt',
+        lineJoin: 'miter',
+        lineWidth: 1,
+        measureText: (s) => ({ width: Array.from(String(s || '')).length * 20 }),
+        fillText: (s, x, y) => { fills.push({ s, x, y }); },
+        save: () => {},
+        restore: () => {},
+        setLineDash: () => {},
+        beginPath: () => { curPath = []; },
+        moveTo: (x, y) => { curPath.push(['M', x, y]); },
+        lineTo: (x, y) => { curPath.push(['L', x, y]); },
+        stroke: () => { strokes.push(curPath); curPath = []; },
+        fills,
+        strokes,
+      };
+    };
+    const canvasSamples = [
+      ['zhǎng', 'zhang'],
+      ['lì', 'l\u0131'],
+      ['lǜ', 'lü'],
+      ['m\u0300', 'm'],
+      ['ê\u0304', 'ê'],
+    ];
+    for (const [py, expectedBase] of canvasSamples) {
+      const mctx = createMockCtx();
+      w.drawPinyinWithTones(mctx, py, 100, 50, 48, 'center');
+      assert.strictEqual(mctx.fills.length, 1, `${py} 应调用 1 次 fillText`);
+      assert.strictEqual(mctx.fills[0].s, expectedBase, `${py} fillText 应绘制纯基字母 ${expectedBase}`);
+      assert.strictEqual(mctx.strokes.length, 1, `${py} 应绘制 1 条声调 stroke`);
+      for (const [, px, pyCoord] of mctx.strokes[0]) {
+        assert.ok(Number.isFinite(px) && Number.isFinite(pyCoord), `${py} 声调坐标应为有限数值`);
+      }
+    }
+    const neutralCtx = createMockCtx();
+    w.drawPinyinWithTones(neutralCtx, 'de', 100, 50, 48, 'left');
+    assert.strictEqual(neutralCtx.fills.length, 1);
+    assert.strictEqual(neutralCtx.fills[0].s, 'de', '轻声 de 应绘制原字母');
+    assert.strictEqual(neutralCtx.strokes.length, 0, '轻声 de 不应触发声调 stroke');
+
+    // 12d. 字号与防裁切参数守恒
+    assert.ok(srcHtml.includes('PY_PT:11.5'), '默写页字号应保持 PY_PT:11.5 不变');
+    assert.ok(srcHtml.includes('HEAD_PAD_TOP=1.0'), 'HEAD_PAD_TOP 应保持 1.0 不变');
+    assert.ok(srcHtml.includes('--py-pt:17pt') && srcHtml.includes('--py-pt:15.5pt'), '正面标题字号应保持 17pt / 15.5pt 不变');
+
+    setInp('树桥数欢园种活极洗点');
+    setMode('stroke');
+    assert.strictEqual(errors.length, 0, '独立矢量声调测试过程不应产生任何脚本错误：' + errors.join(' | '));
+
     console.log(`冒烟测试通过：全字库 ${allChars.length} 字（${totalStrokesChecked} 条笔画矢量转换全通过；组词覆盖 ${withWords}/${allChars.length}，${(totalCoverage * 100).toFixed(1)}%；一级字 ${(l1Coverage * 100).toFixed(1)}%），混合矢量 PDF（首页流 ${(rawS1.length / 1024).toFixed(1)} KB → ${(compS1.length / 1024).toFixed(1)} KB）、双面正反 1:1 默写（乱序防连撞、乱序参考汉字栏与显隐开关、61 词单页防破页、超纲楷体兜底、搭档字切音）、仅默写反选去字合页、自动日期、排版折行、空白巩固区、单音字改音、防空勾、局部保焦点、一键打印与 Markdown 均正常`);
     process.exit(0);
   } catch (e) {
