@@ -83,10 +83,10 @@ button.mini.ghost{background:transparent;color:var(--muted);border:1px solid var
 .tv::before{content:attr(data-b)}
 .tv-s{position:absolute;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;font-size:0}
 .tm{position:absolute;left:50%;transform:translateX(-50%);width:.44em;height:.22em;overflow:visible;pointer-events:none;fill:none;stroke:currentColor;stroke-width:16.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4}
-.tv-x .tm{bottom:.71em}
-.tv-i .tm{bottom:.75em;width:.40em;height:.20em}
-.tv-u .tm{bottom:.89em;width:.44em;height:.22em}
-.tv-U .tm{bottom:1.03em;width:.44em;height:.22em}
+.tv-x .tm{bottom:.78em}
+.tv-i .tm{bottom:.80em;width:.40em;height:.20em}
+.tv-u .tm{bottom:.96em;width:.44em;height:.22em}
+.tv-U .tm{bottom:1.10em;width:.44em;height:.22em}
 .ref-bar{height:19mm;margin-bottom:3mm;box-sizing:border-box;border:.25mm solid #ccc;background:#fff;display:flex;align-items:center;padding:0 3mm}
 .ref-lbl{font-size:11pt;line-height:1.2;color:#666;white-space:nowrap;flex:none;width:21mm}
 .ref-list{display:flex;align-items:center;gap:8mm;flex:1;min-width:0}
@@ -189,7 +189,7 @@ const TONE_MAP={
 const COMB_TONE={'\u0304':1,'\u0301':2,'\u030c':3,'\u0300':4};
 const TONE_SHAPES={1:[[8,34],[92,34]],2:[[18,42],[82,10]],3:[[12,10],[50,38],[88,10]],4:[[18,10],[82,42]]};
 const TONE_PATHS={1:'M8 34L92 34',2:'M18 42L82 10',3:'M12 10L50 38L88 10',4:'M18 10L82 42'};
-const TONE_METRICS={x:{w:.44,h:.22,yOff:.56},i:{w:.40,h:.20,yOff:.60},u:{w:.44,h:.22,yOff:.74},U:{w:.44,h:.22,yOff:.88}};
+const TONE_METRICS={x:{w:.44,h:.22,yOff:.63},i:{w:.40,h:.20,yOff:.65},u:{w:.44,h:.22,yOff:.81},U:{w:.44,h:.22,yOff:.95}};
 const TONE_STROKE=0.165;
 function parsePinyinTones(str){
   const cs=Array.from(String(str||''));
